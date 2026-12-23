@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+!.env.example
+uv.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store

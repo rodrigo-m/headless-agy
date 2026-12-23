@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Headless AGY + Managed BigQuery &amp; Drive MCP</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">Headless AGY</h1>
+          <p class="brand-subtitle">Managed BigQuery &amp; Drive MCP &middot; End-User OAuth</p>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <span id="project-badge" class="badge badge-muted hidden"></span>
+        <span id="model-badge" class="badge badge-muted hidden"></span>
+        <span id="drive-badge" class="badge badge-muted hidden"></span>
+        <span id="user-badge" class="badge badge-user hidden"></span>
+        <button id="logout-btn" type="button" class="btn btn-secondary hidden">Sign out</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="auth-gate" class="auth-card">
+        <h2>Sign in with Google</h2>
+        <p class="auth-copy">
+          Your Google OAuth 2.0 access token is held server-side in an
+          <code>HttpOnly</code> BFF session and forwarded directly to
+          <code>bigquery.googleapis.com/mcp</code> and
+          <code>drivemcp.googleapis.com/mcp/v1self</code> so Google enforces your
+          own IAM roles, Drive ACLs, and audit trail.
+        </p>
+        <div id="auth-error-banner" class="banner banner-error hidden" role="alert"></div>
+        <div class="auth-actions">
+          <button id="google-login-btn" type="button" class="btn btn-primary">
+            Sign in with Google
+          </button>
+          <button id="dev-adc-btn" type="button" class="btn btn-secondary hidden">
+            Local Dev: Sign in with ADC
+          </button>
+        </div>
+        <p id="oauth-hint" class="hint hidden">
+          Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in
+          <code>.env</code> to enable full browser Google OAuth 2.0 sign-in.
+        </p>
+      </section>
+
+      <section id="chat-section" class="chat-layout hidden">
+        <div class="quick-prompts" aria-label="Suggested prompts">
+          <button type="button" class="chip" data-prompt="List all BigQuery datasets in the configured project.">
+            List datasets
+          </button>
+          <button type="button" class="chip" data-prompt="List the tables and schemas in my first available BigQuery dataset.">
+            Inspect schemas
+          </button>
+          <button type="button" class="chip" data-prompt="Run a read-only summary query on a sample table in my BigQuery dataset.">
+            Sample query
+          </button>
+          <button type="button" class="chip" data-prompt="List my 5 most recent Google Drive files.">
+            Recent Drive files
+          </button>
+          <button type="button" class="chip" data-prompt="Summarize my BigQuery datasets and save a concise report to my Google Drive.">
+            Save summary to Drive
+          </button>
+        </div>
+
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+        <form id="chat-form" class="composer" autocomplete="off">
+          <label for="chat-input" class="sr-only">Ask BigQuery or Google Drive via Headless AGY</label>
+          <textarea
+            id="chat-input"
+            class="composer-input"
+            rows="2"
+            maxlength="4000"
+            placeholder="Ask about your BigQuery datasets, search/read Google Drive files, or save reports to Drive..."
+            required
+          ></textarea>
+          <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
