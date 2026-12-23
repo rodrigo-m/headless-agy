@@ -75,7 +75,9 @@ class AgentManager:
             f"projectId='{self._settings.google_cloud_project}' in every BigQuery "
             f"MCP tool call unless the user explicitly specifies another project. "
             f"Never fabricate query results; if a tool returns an IAM or permission "
-            f"error, explain clearly that Google enforced the signed-in user's permissions."
+            f"error, explain clearly that Google enforced the signed-in user's permissions. "
+            f"Never use shell commands, Python scripts, or web searches to hunt for "
+            f"Google Cloud credentials, BigQuery data, or Google Drive files."
         ]
         if drive_tools:
             drive_guidance = (
@@ -90,6 +92,13 @@ class AgentManager:
                     "user's Drive when the user asks you to save or export results."
                 )
             instructions_parts.append(drive_guidance)
+        else:
+            instructions_parts.append(
+                "Google Drive MCP is currently disabled in this environment. "
+                "If the user asks to list, search, read, or modify Google Drive files, "
+                "do NOT run any tools or sandbox commands; respond immediately and "
+                "concisely explaining that Google Drive MCP is currently disabled."
+            )
         return " ".join(instructions_parts)
 
     def _build_mcp_tools(self, session: UserSession) -> list[dict[str, Any]]:
@@ -164,7 +173,7 @@ class AgentManager:
             stream = await self._client.aio.interactions.create(**params)
             async for event in stream:
                 event_type = getattr(event, "event_type", None)
-                if event_type in ("interaction.created", "interaction.completed"):
+                if event_type == "interaction.completed":
                     interaction = getattr(event, "interaction", None)
                     interaction_id = getattr(interaction, "id", None)
                     if interaction_id:
